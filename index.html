@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoSense - AI Carbon Footprint Analyzer & Enterprise SaaS Platform</title>
+  <meta name="description" content="Calculate, track, and reduce your carbon footprint with real-time AI emissions analytics, role-based auth, and admin controls." />
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Main Styles -->
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+
+  <!-- Ambient Light Orbs -->
+  <div class="bg-glow-orb bg-glow-top-left"></div>
+  <div class="bg-glow-orb bg-glow-bottom-right"></div>
+
+  <!-- FULL SCREEN AUTHENTICATION OVERLAY -->
+  <div id="authOverlay" class="auth-overlay">
+    
+    <!-- Floating Background Orbs inside Auth -->
+    <div class="auth-blob-glow" style="top: 15%; left: 20%;"></div>
+    <div class="auth-blob-glow" style="bottom: 15%; right: 20%; animation-delay: -4s;"></div>
+
+    <!-- 1. LOGIN CARD CONTAINER -->
+    <div id="loginCardContainer" class="auth-container">
+      <div class="glass-card auth-card">
+        
+        <div class="auth-header">
+          <div class="auth-brand-logo">
+            <div class="brand-icon-wrapper" style="width: 44px; height: 44px; font-size: 1.35rem;">🌱</div>
+            <span class="brand-title" style="font-size: 1.6rem;">EcoSense AI</span>
+          </div>
+          <h2 class="auth-title">Welcome back to EcoSense</h2>
+          <p class="auth-subtitle">Track your carbon footprint with AI.</p>
+        </div>
+
+        <!-- Quick Role Switcher -->
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+          <button type="button" id="quickLoginUserBtn" class="social-btn" style="flex: 1; font-size: 0.775rem; padding: 0.5rem; border-color: rgba(0, 208, 132, 0.4); color: var(--primary);" title="Fill credentials for standard User ID">
+            👤 User ID
+          </button>
+          <button type="button" id="quickLoginAdminBtn" class="social-btn" style="flex: 1; font-size: 0.775rem; padding: 0.5rem; border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5;" title="Fill credentials for Admin ID">
+            🛡️ Admin ID
+          </button>
+        </div>
+
+        <form id="loginForm" style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <div class="form-group">
+            <label class="field-label" for="loginEmail">Email Address</label>
+            <div class="auth-input-wrapper">
+              <span class="auth-input-icon">✉️</span>
+              <input type="email" id="loginEmail" class="auth-input" placeholder="alex@example.com" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="loginPassword">Password</label>
+            <div class="auth-input-wrapper">
+              <span class="auth-input-icon">🔒</span>
+              <input type="password" id="loginPassword" class="auth-input" placeholder="••••••••" required />
+              <button type="button" id="toggleLoginPasswordBtn" class="auth-input-toggle" aria-label="Show Password" title="Show Password">👁️</button>
+            </div>
+          </div>
+
+          <div class="auth-options-row">
+            <label class="remember-label">
+              <input type="checkbox" id="rememberMe" checked /> Remember me
+            </label>
+            <a href="#" id="forgotPasswordLink" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <div id="loginAuthError" style="font-size: 0.85rem; color: #EF4444; background: rgba(239, 68, 68, 0.15); padding: 0.65rem 0.85rem; border-radius: 10px; display: none;"></div>
+
+          <button type="submit" id="loginSubmitBtn" class="auth-btn-primary">
+            <span id="loginBtnText">Sign In to EcoSense</span>
+            <span id="loginSpinner" class="spinner-icon" style="display: none;"></span>
+          </button>
+        </form>
+
+        <div class="auth-divider">or continue with</div>
+
+        <!-- Social OAuth Buttons -->
+        <div class="social-btn-group">
+          <button id="googleLoginBtn" class="social-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.15C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.39l3.99-3.15z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.61l3.99 3.15c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            Continue with Google
+          </button>
+          <button id="githubLoginBtn" class="social-btn">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            Continue with GitHub
+          </button>
+        </div>
+
+        <p class="switch-mode-text">
+          Don't have an account? <span id="switchToSignupBtn" class="switch-mode-link">Create Account</span>
+        </p>
+
+      </div>
+    </div>
+
+    <!-- 2. EXPANDED SIGNUP CARD CONTAINER (SPLIT SCREEN LAYOUT) -->
+    <div id="signupCardContainer" class="auth-container signup-wide" style="display: none;">
+      <div class="glass-card auth-card">
+        
+        <div class="auth-split-grid">
+          
+          <!-- Signup Form Side -->
+          <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <div class="auth-header" style="align-items: flex-start; text-align: left;">
+              <div class="auth-brand-logo">
+                <div class="brand-icon-wrapper" style="width: 38px; height: 38px; font-size: 1.2rem;">🌱</div>
+                <span class="brand-title" style="font-size: 1.4rem;">EcoSense AI</span>
+              </div>
+              <h2 class="auth-title">Create your AI Account</h2>
+              <p class="auth-subtitle">Select your account type to register a User ID or Admin ID.</p>
+            </div>
+
+            <form id="signupForm" style="display: flex; flex-direction: column; gap: 1rem;">
+              <!-- DEDICATED ACCOUNT TYPE SELECTION -->
+              <div class="form-group">
+                <label class="field-label">Account Type</label>
+                <div style="display: flex; gap: 0.75rem;">
+                  <label id="signupRoleUserPill" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.65rem; background: rgba(0, 208, 132, 0.15); border: 1px solid var(--primary); border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 700; color: var(--text-white);">
+                    <input type="radio" name="signupRole" value="user" checked style="accent-color: var(--primary);" />
+                    👤 User ID
+                  </label>
+                  <label id="signupRoleAdminPill" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.65rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);">
+                    <input type="radio" name="signupRole" value="admin" style="accent-color: #EF4444;" />
+                    🛡️ Admin ID
+                  </label>
+                </div>
+              </div>
+
+              <!-- OPTIONAL ADMIN SECURITY KEY INPUT -->
+              <div id="signupAdminKeyGroup" class="form-group" style="display: none;">
+                <label class="field-label" for="signupAdminKey">Admin Security Access Code</label>
+                <div class="auth-input-wrapper">
+                  <span class="auth-input-icon">🔑</span>
+                  <input type="password" id="signupAdminKey" class="auth-input" placeholder="ECOADMIN (Default key)" />
+                </div>
+                <span style="font-size: 0.725rem; color: var(--primary);">Grants full Admin Command Console access.</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-group">
+                  <label class="field-label" for="signupName">Full Name</label>
+                  <div class="auth-input-wrapper">
+                    <span class="auth-input-icon">👤</span>
+                    <input type="text" id="signupName" class="auth-input" placeholder="Alex Rivera" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label" for="signupUsername">Username (Optional)</label>
+                  <div class="auth-input-wrapper">
+                    <span class="auth-input-icon">🏷️</span>
+                    <input type="text" id="signupUsername" class="auth-input" placeholder="alexrivera" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label" for="signupEmail">Email Address</label>
+                <div class="auth-input-wrapper">
+                  <span class="auth-input-icon">✉️</span>
+                  <input type="email" id="signupEmail" class="auth-input" placeholder="alex@example.com" required />
+                </div>
+              </div>
+
+              <!-- INTERNATIONAL PHONE INPUT -->
+              <div class="form-group">
+                <label class="field-label">Mobile Phone Number</label>
+                <div id="signupPhoneContainer"></div>
+              </div>
+
+              <!-- Location Grid -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-group">
+                  <label class="field-label" for="signupState">State / Region (Optional)</label>
+                  <input type="text" id="signupState" class="auth-input" style="padding-left: 1rem;" placeholder="NY" />
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label" for="signupCity">City (Optional)</label>
+                  <input type="text" id="signupCity" class="auth-input" style="padding-left: 1rem;" placeholder="NYC" />
+                </div>
+              </div>
+
+              <!-- Password & Strength Meter -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-group">
+                  <label class="field-label" for="signupPassword">Password</label>
+                  <div class="auth-input-wrapper">
+                    <span class="auth-input-icon">🔒</span>
+                    <input type="password" id="signupPassword" class="auth-input" placeholder="Min 6 chars" required />
+                    <button type="button" id="toggleSignupPasswordBtn" class="auth-input-toggle" aria-label="Show Password" title="Show Password">👁️</button>
+                  </div>
+                  <div class="password-strength-bar">
+                    <div id="passwordStrengthFill" class="password-strength-fill"></div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label" for="signupConfirmPassword">Confirm Password</label>
+                  <div class="auth-input-wrapper">
+                    <span class="auth-input-icon">🔑</span>
+                    <input type="password" id="signupConfirmPassword" class="auth-input" placeholder="Repeat password" required />
+                  </div>
+                </div>
+              </div>
+
+              <label class="remember-label" style="font-size: 0.8rem; margin-top: 0.2rem;">
+                <input type="checkbox" id="acceptTerms" required /> I accept the Terms of Service & Privacy Policy
+              </label>
+
+              <div id="signupAuthError" style="font-size: 0.85rem; color: #EF4444; background: rgba(239, 68, 68, 0.15); padding: 0.65rem 0.85rem; border-radius: 10px; display: none;"></div>
+
+              <button type="submit" id="signupSubmitBtn" class="auth-btn-primary">
+                <span id="signupBtnText">Create Free Account</span>
+                <span id="signupSpinner" class="spinner-icon" style="display: none;"></span>
+              </button>
+            </form>
+
+            <p class="switch-mode-text" style="text-align: left;">
+              Already have an account? <span id="switchToLoginBtn" class="switch-mode-link">Sign In</span>
+            </p>
+          </div>
+
+          <!-- Animated Graphic Side Pane -->
+          <div class="auth-illustration-pane">
+            <div class="graphics-orb">🌍</div>
+            <div class="illustration-graphics">
+              <h3 style="font-size: 1.4rem; color: var(--text-white); margin-bottom: 0.5rem;">Paris Accord AI Tracking</h3>
+              <p style="font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5;">
+                Calculate real-time CO2 emissions, commit to high-impact reduction habits, and sync seamlessly with Supabase Cloud.
+              </p>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--primary); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;">
+              ✨ Powered by EcoSense AI Engine
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Floating Navigation Bar -->
+  <header>
+    <div class="nav-glass-bar">
+      <a href="#" class="brand">
+        <div class="brand-icon-wrapper">🌱</div>
+        <div class="brand-text-container">
+          <span class="brand-title">EcoSense</span>
+          <span class="ai-badge">AI Engine</span>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#dashboard" class="nav-link active" data-target="dashboard">Dashboard</a></li>
+        <li><a href="#calculator" class="nav-link" data-target="calculator">Calculator</a></li>
+        <li><a href="#actions" class="nav-link" data-target="actions">Action Center</a></li>
+        <li id="adminNavLi" style="display: none;"><a href="#admin" id="adminNavLink" class="nav-link" data-target="admin" style="color: #EF4444;">🛡️ Admin</a></li>
+      </ul>
+
+      <div class="header-user-section">
+        <button id="openSupabaseModalBtn" class="supabase-status-pill">
+          <span id="supabaseStatusDot" class="pulse-dot"></span>
+          <span id="supabaseStatusText">Supabase Sync</span>
+        </button>
+
+        <!-- User Profile Avatar Pill -->
+        <div id="userProfilePill" class="user-profile-pill">
+          <div id="userAvatarCircle" class="avatar-circle">AR</div>
+          <span id="userNameText" style="font-size: 0.875rem; font-weight: 600;">Alex</span>
+          <span style="font-size: 0.7rem; color: var(--text-secondary);">▼</span>
+
+          <!-- Dropdown Menu -->
+          <div id="userDropdownMenu" class="user-dropdown-menu">
+            <div id="userEmailSubtext" style="font-size: 0.75rem; color: var(--text-dim); padding: 0.4rem 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.06);">
+              alex@example.com
+            </div>
+            <div id="openProfileModalBtn" class="dropdown-item">
+              <span>⚙️</span> Profile & Settings
+            </div>
+            <div id="signOutBtn" class="dropdown-item danger">
+              <span>🚪</span> Sign Out
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Application Container (RESTORED ORIGINAL DASHBOARD LAYOUT) -->
+  <main id="appMainContainer">
+    
+    <!-- ROW 1: DASHBOARD SUMMARY CARDS (LIVE ANNUAL CARBON FOOTPRINT & NATURE OFFSET EQUIVALENT) -->
+    <section id="dashboard" class="hero-grid">
+      
+      <!-- Primary Emissions Hero Card -->
+      <div class="glass-card primary-stat-card">
+        <div class="stat-header">
+          <span class="stat-label">Live Annual Carbon Footprint</span>
+          <span id="ecoGradeBadge" class="eco-badge">A- Low Impact</span>
+        </div>
+
+        <div class="stat-number-group">
+          <span id="totalCo2Display" class="big-number">4.20</span>
+          <span class="stat-unit">t CO2e / year</span>
+        </div>
+
+        <p id="ecoRatingText" class="stat-subtext">Paris Accord Compliant 🌱 Great eco habits!</p>
+
+        <!-- Progress Comparison Bar -->
+        <div class="progress-comparison">
+          <div class="comparison-legend">
+            <span>Your Emissions: <strong id="userCo2Text">4.2t</strong></span>
+            <span>Paris 1.5°C Goal: <strong>2.0t</strong></span>
+            <span>US Average: <strong>14.5t</strong></span>
+          </div>
+          <div class="progress-track">
+            <div id="comparisonBarFill" class="progress-fill" style="width: 29%;"></div>
+            <div class="paris-target-line" title="Paris Accord 1.5°C Goal (2.0t)"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nature Offset & Savings Card -->
+      <div class="glass-card offset-card">
+        <div>
+          <h3 style="font-size: 1.25rem; margin-bottom: 0.4rem;">Nature Offset Equivalent</h3>
+          <p style="font-size: 0.875rem; color: var(--text-secondary);">Mature trees required per year to neutralize your carbon output.</p>
+        </div>
+
+        <div class="tree-offset-box">
+          <span class="tree-icon-large">🌲</span>
+          <div>
+            <div id="treesCount" class="tree-count-text">192 Trees</div>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Needed for Net Zero Footprint</span>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.08);">
+          <span style="color: var(--text-secondary);">Committed Actions Savings:</span>
+          <span id="committedSavingsText" style="color: var(--primary); font-weight: 700;">-0.00 t CO2e</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ROW 2: FOOTPRINT CALCULATOR (FULL WIDTH) -->
+    <section id="calculator" class="glass-card calculator-panel">
+      <div class="section-header">
+        <h2 class="section-title">Footprint Calculator</h2>
+        <p class="section-subtitle">Adjust daily parameters to calculate real-time emissions</p>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="calc-tabs">
+        <button class="tab-button active" data-tab="transport">🚗 Transportation</button>
+        <button class="tab-button" data-tab="energy">⚡ Home Energy</button>
+        <button class="tab-button" data-tab="food">🥗 Diet & Food</button>
+        <button class="tab-button" data-tab="waste">🛍️ Goods & Waste</button>
+      </div>
+
+      <!-- TAB 1: TRANSPORTATION -->
+      <div id="tab-transport" class="tab-content active">
+        <div class="form-group">
+          <div class="label-row">
+            <label class="field-label" for="carWeeklyKm">Weekly Driving Distance (Km / week)</label>
+            <span id="carWeeklyKmVal" class="value-badge">150 km</span>
+          </div>
+          <input type="range" id="carWeeklyKm" min="0" max="800" step="10" value="150" />
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">Vehicle Engine / Fuel Type</label>
+          <div class="pill-grid">
+            <div class="pill-card">
+              <input type="radio" id="fuel-gasoline" name="fuelType" value="gasoline" checked />
+              <label for="fuel-gasoline" class="pill-content">
+                <span class="pill-emoji">⛽</span> Gasoline
+              </label>
+            </div>
+            <div class="pill-card">
+              <input type="radio" id="fuel-diesel" name="fuelType" value="diesel" />
+              <label for="fuel-diesel" class="pill-content">
+                <span class="pill-emoji">🛢️</span> Diesel
+              </label>
+            </div>
+            <div class="pill-card">
+              <input type="radio" id="fuel-hybrid" name="fuelType" value="hybrid" />
+              <label for="fuel-hybrid" class="pill-content">
+                <span class="pill-emoji">🔋</span> Hybrid
+              </label>
+            </div>
+            <div class="pill-card">
+              <input type="radio" id="fuel-electric" name="fuelType" value="electric" />
+              <label for="fuel-electric" class="pill-content">
+                <span class="pill-emoji">⚡</span> Electric EV
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label class="field-label" for="publicTransitWeeklyKm">Public Transit Travel (Km / week)</label>
+            <span id="publicTransitWeeklyKmVal" class="value-badge">30 km</span>
+          </div>
+          <input type="range" id="publicTransitWeeklyKm" min="0" max="400" step="5" value="30" />
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label class="field-label" for="flightHoursYearly">Annual Flight Hours (Hours / year)</label>
+            <span id="flightHoursYearlyVal" class="value-badge">10 hrs</span>
+          </div>
+          <input type="range" id="flightHoursYearly" min="0" max="100" step="2" value="10" />
+        </div>
+      </div>
+
+      <!-- TAB 2: HOME ENERGY -->
+      <div id="tab-energy" class="tab-content">
+        <div class="form-group">
+          <div class="label-row">
+            <label class="field-label" for="electricityMonthlyKwh">Monthly Electricity (kWh / month)</label>
+            <span id="electricityMonthlyKwhVal" class="value-badge">350 kWh</span>
+          </div>
+          <input type="range" id="electricityMonthlyKwh" min="50" max="1500" step="25" value="350" />
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label class="field-label" for="renewablePercent">Renewable / Solar Energy Percentage</label>
+            <span id="renewablePercentVal" class="value-badge">0%</span>
+          </div>
+          <input type="range" id="renewablePercent" min="0" max="100" step="5" value="0" />
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="heatingType">Home Heating Fuel Source</label>
+          <select id="heatingType">
+            <option value="gas">Natural Gas Heating</option>
+            <option value="electric">Electric Heat Pump / Boiler</option>
+            <option value="oil">Heating Oil</option>
+            <option value="none">Minimal / None</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label class="field-label" for="householdMembers">Household Occupants</label>
+            <span id="householdMembersVal" class="value-badge">2 People</span>
+          </div>
+          <input type="range" id="householdMembers" min="1" max="8" step="1" value="2" />
+        </div>
+      </div>
+
+      <!-- TAB 3: DIET & FOOD -->
+      <div id="tab-food" class="tab-content">
+        <div class="form-group">
+          <label class="field-label">Diet & Nutrition Category</label>
+          <div class="pill-grid">
+            <div class="pill-card">
+              <input type="radio" id="diet-heavy" name="dietType" value="heavy_meat" />
+              <label for="diet-heavy" class="pill-content">
+                <span class="pill-emoji">🥩</span> Meat Heavy
+              </label>
+            </div>
+            <div class="pill-card">
+              <input type="radio" id="diet-avg" name="dietType" value="average" checked />
+              <label for="diet-avg" class="pill-content">
+                <span class="pill-emoji">🍗</span> Average Meat
+              </label>
+            </div>
+            <div class="pill-card">
+              <input type="radio" id="diet-flex" name="dietType" value="flexitarian" />
+              <label for="diet-flex" class="pill-content">
+                <span class="pill-emoji">🐟</span> Flexitarian
+              </label>
+            </div>
+            <div class="pill-card">
+              <input type="radio" id="diet-veg" name="dietType" value="vegetarian" />
+              <label for="diet-veg" class="pill-content">
+                <span class="pill-emoji">🧀</span> Vegetarian
+              </label>
+            </div>
+            <div class="pill-card">
+              <input type="radio" id="diet-vegan" name="dietType" value="vegan" />
+              <label for="diet-vegan" class="pill-content">
+                <span class="pill-emoji">🌱</span> Vegan
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="foodWasteLevel">Food Spoilage & Waste</label>
+          <select id="foodWasteLevel">
+            <option value="low">Low (Compost & Minimal Waste)</option>
+            <option value="medium" selected>Medium (Occasional Spoilage)</option>
+            <option value="high">High (Frequent Food Disposal)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="localFoodRatio">Local & Organic Produce</label>
+          <select id="localFoodRatio">
+            <option value="rarely">Rarely / Supermarket Imported</option>
+            <option value="sometimes" selected>Sometimes / Local Markets</option>
+            <option value="always">Always Local & Organic</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TAB 4: GOODS & WASTE -->
+      <div id="tab-waste" class="tab-content">
+        <div class="form-group">
+          <label class="field-label" for="shoppingHabits">Apparel & Shopping Frequency</label>
+          <select id="shoppingHabits">
+            <option value="minimalist">Minimalist / Second Hand</option>
+            <option value="average" selected>Average Retail</option>
+            <option value="frequent">Frequent / Fast Fashion</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="techUpgradeFreq">Electronics Upgrade Frequency</label>
+          <select id="techUpgradeFreq">
+            <option value="rare">Rare (3+ years per device)</option>
+            <option value="moderate" selected>Moderate (Every 2 years)</option>
+            <option value="frequent">Frequent (Yearly flagship upgrades)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="recyclingLevel">Recycling & Composting Level</label>
+          <select id="recyclingLevel">
+            <option value="none">None / Standard Trash</option>
+            <option value="basic" selected>Basic (Plastic/Paper Sorting)</option>
+            <option value="high">High (Zero Waste & Full Composting)</option>
+          </select>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ROW 3: AUTOMATED AI CARBON ANALYSIS CARD -->
+    <div id="aiAnalysisCardContainer"></div>
+
+    <!-- ROW 4: SMART REDUCTION ACTION CENTER -->
+    <section id="actions">
+      <div class="section-header">
+        <h2 class="section-title">Smart Action Center</h2>
+        <p class="section-subtitle">Commit to eco targets or add your custom sustainability goals</p>
+      </div>
+
+      <!-- Action Search, Filter & Sort Toolbar -->
+      <div class="actions-toolbar">
+        <div class="actions-filter-controls">
+          <div class="search-input-wrapper">
+            <span class="search-input-icon">🔍</span>
+            <input type="text" id="actionSearchInput" class="search-input" placeholder="Search eco actions..." />
+          </div>
+
+          <select id="actionCategorySelect" class="toolbar-select">
+            <option value="all">All Categories</option>
+            <option value="transport">Transportation 🚗</option>
+            <option value="energy">Home Energy ⚡</option>
+            <option value="food">Diet & Food 🥗</option>
+            <option value="waste">Goods & Waste 🛍️</option>
+            <option value="water">Water 💧</option>
+            <option value="lifestyle">Lifestyle 🌿</option>
+          </select>
+
+          <select id="actionSortSelect" class="toolbar-select">
+            <option value="default">Sort by Default</option>
+            <option value="priority">Sort by Priority (High to Low)</option>
+            <option value="reduction">Sort by Carbon Savings (High to Low)</option>
+          </select>
+        </div>
+
+        <div id="actionStatsPill" class="action-stats-pill">
+          <span>Total Actions: <strong id="totalActionsCount">8</strong></span>
+          <span>•</span>
+          <span>Committed Savings: <strong id="totalSavingsVal">0.00 t CO₂/yr</strong></span>
+        </div>
+      </div>
+
+      <!-- Action Cards Grid -->
+      <div id="actionsContainer" class="actions-grid">
+        <!-- Rendered dynamically by UI JS -->
+      </div>
+    </section>
+
+    <!-- ROW 5: ADMIN CONSOLE SECTION (VISIBLE TO ADMIN USERS ONLY) -->
+    <section id="admin" class="glass-card admin-panel">
+      <div class="section-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <h2 class="section-title">🛡️ Admin Command Console</h2>
+              <span class="role-badge admin">ADMINISTRATOR</span>
+            </div>
+            <p class="section-subtitle">Global user management, RBAC controls, live service diagnostics, security audit logs & system config</p>
+          </div>
+
+          <!-- Quick Admin Action Buttons -->
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button id="adminOpenAddUserBtn" class="btn-gradient" style="padding: 0.5rem 0.95rem; font-size: 0.85rem;">
+              ➕ Provision User
+            </button>
+            <button id="adminExportUsersBtn" class="btn-outline" style="padding: 0.5rem 0.85rem; font-size: 0.85rem; border-color: rgba(255,255,255,0.15);">
+              📥 Export Users CSV
+            </button>
+            <button id="adminExportAuditBtn" class="btn-outline" style="padding: 0.5rem 0.85rem; font-size: 0.85rem; border-color: rgba(255,255,255,0.15);">
+              📥 Export Security Logs
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Server Diagnostics Bar -->
+        <div class="admin-health-bar">
+          <div class="health-status-item">
+            <span id="flaskHealthDot" class="pulse-dot online"></span>
+            <span class="health-label">Flask AI Engine:</span>
+            <strong id="flaskHealthStatus" style="color: var(--primary);">Online (Port 5000)</strong>
+          </div>
+          <div class="health-status-item">
+            <span id="groqHealthDot" class="pulse-dot online"></span>
+            <span class="health-label">Groq Llama-3 AI:</span>
+            <strong id="groqHealthStatus" style="color: #10B981;">Connected</strong>
+          </div>
+          <div class="health-status-item">
+            <span id="dbHealthDot" class="pulse-dot online"></span>
+            <span class="health-label">Auth & DB Engine:</span>
+            <strong id="dbHealthStatus" style="color: var(--primary);">Active LocalStorage</strong>
+          </div>
+          <div class="health-status-item">
+            <span class="health-label">Response Timing:</span>
+            <strong id="systemLatencyVal" style="color: var(--text-white);">12 ms</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Navigation Tabs -->
+      <div class="admin-nav-tabs">
+        <button class="admin-nav-tab active" data-admin-tab="overview">📊 Overview & Health</button>
+        <button class="admin-nav-tab" data-admin-tab="users">👥 User Management</button>
+        <button class="admin-nav-tab" data-admin-tab="history">🔑 Security Audit</button>
+        <button class="admin-nav-tab" data-admin-tab="catalog">🌿 Global Eco Catalog</button>
+        <button class="admin-nav-tab" data-admin-tab="config">⚙️ System Config</button>
+        <button class="admin-nav-tab" data-admin-tab="logs">📜 System Activity Logs</button>
+      </div>
+
+      <!-- ADMIN TAB 1: OVERVIEW METRICS & HEALTH -->
+      <div id="admin-tab-overview" class="admin-tab-content active">
+        <div class="admin-stats-grid">
+          <div class="admin-stat-card">
+            <span class="admin-stat-label">Total Platform Users</span>
+            <div id="adminTotalUsers" class="admin-stat-value">2</div>
+            <span style="font-size: 0.75rem; color: var(--primary); margin-top: 4px;">Registered SaaS Accounts</span>
+          </div>
+          <div class="admin-stat-card">
+            <span class="admin-stat-label">Active Users Today</span>
+            <div id="adminActiveToday" class="admin-stat-value">2</div>
+            <span style="font-size: 0.75rem; color: #10B981; margin-top: 4px;">Unique active sessions</span>
+          </div>
+          <div class="admin-stat-card">
+            <span class="admin-stat-label">Total Security Logins</span>
+            <div id="adminTotalLoginLogs" class="admin-stat-value">8</div>
+            <span style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Recorded audit events</span>
+          </div>
+          <div class="admin-stat-card">
+            <span class="admin-stat-label">System Activities</span>
+            <div id="adminTotalActivities" class="admin-stat-value">12</div>
+            <span style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">Tracked system actions</span>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1.25rem;">
+          <div class="glass-card" style="padding: 1.25rem;">
+            <h4 style="font-size: 1.05rem; margin-bottom: 0.85rem; color: var(--text-white); display: flex; align-items: center; justify-content: space-between;">
+              <span>Recent User Provisioning</span>
+              <button id="viewAllUsersQuickBtn" class="btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;">View All ➔</button>
+            </h4>
+            <div id="adminRecentUsersList" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+          </div>
+
+          <div class="glass-card" style="padding: 1.25rem;">
+            <h4 style="font-size: 1.05rem; margin-bottom: 0.85rem; color: var(--text-white);">System Status & Performance Summary</h4>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.85rem;">
+              <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                <span style="color: var(--text-secondary);">Flask Server Port</span>
+                <span style="color: var(--text-white); font-weight: 700;">5000 (CORS Enabled)</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                <span style="color: var(--text-secondary);">AI Intelligence Model</span>
+                <span style="color: var(--primary); font-weight: 700;">Groq Llama-3.3-70B</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                <span style="color: var(--text-secondary);">Database Engine</span>
+                <span style="color: var(--text-white); font-weight: 700;">Supabase / Local Auth Storage</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                <span style="color: var(--text-secondary);">Emission Standard</span>
+                <span style="color: #10B981; font-weight: 700;">EPA / DEFRA 2026 Grid Factors</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 2: USER MANAGEMENT -->
+      <div id="admin-tab-users" class="admin-tab-content">
+        <div class="actions-toolbar" style="margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+          <div class="actions-filter-controls" style="flex: 1;">
+            <div class="search-input-wrapper" style="min-width: 240px;">
+              <span class="search-input-icon">🔍</span>
+              <input type="text" id="adminUserSearchInput" class="search-input" placeholder="Search user by name, email, country..." />
+            </div>
+
+            <select id="adminRoleFilterSelect" class="toolbar-select">
+              <option value="all">All Roles</option>
+              <option value="user">USER</option>
+              <option value="admin">ADMIN</option>
+              <option value="auditor">AUDITOR</option>
+              <option value="manager">MANAGER</option>
+            </select>
+
+            <select id="adminStatusFilterSelect" class="toolbar-select">
+              <option value="all">All Statuses</option>
+              <option value="active">Active 🟢</option>
+              <option value="suspended">Suspended 🔴</option>
+            </select>
+          </div>
+
+          <button id="adminCreateUserTableBtn" class="btn-gradient" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+            ➕ Add New User
+          </button>
+        </div>
+
+        <div class="admin-table-container">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>User Details</th>
+                <th>Email</th>
+                <th>Country</th>
+                <th>Role</th>
+                <th>Account Status</th>
+                <th>Last Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 3: LOGIN SECURITY AUDIT -->
+      <div id="admin-tab-history" class="admin-tab-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h4 style="font-size: 1rem; color: var(--text-white);">🔑 Login Security Audit Log</h4>
+          <button id="adminDownloadLogsBtn" class="btn-outline" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+            📥 Download Log CSV
+          </button>
+        </div>
+        <div class="admin-table-container">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>User Email</th>
+                <th>IP Address</th>
+                <th>Browser / OS</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="adminLoginHistoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 4: GLOBAL ECO ACTION CATALOG -->
+      <div id="admin-tab-catalog" class="admin-tab-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <div>
+            <h4 style="font-size: 1rem; color: var(--text-white);">🌿 Global Eco Actions Catalog</h4>
+            <p style="font-size: 0.8rem; color: var(--text-secondary);">Manage preset eco actions, priority levels, and baseline carbon reduction coefficients</p>
+          </div>
+          <button id="adminResetCatalogBtn" class="btn-outline" style="font-size: 0.8rem; padding: 0.4rem 0.8rem; border-color: rgba(255,255,255,0.15);">
+            🔄 Reset to Defaults
+          </button>
+        </div>
+        <div id="adminGlobalCatalogGrid" class="admin-catalog-grid"></div>
+      </div>
+
+      <!-- ADMIN TAB 5: SYSTEM CONFIGURATION -->
+      <div id="admin-tab-config" class="admin-tab-content">
+        <form id="adminSystemConfigForm" style="display: flex; flex-direction: column; gap: 1.25rem; max-width: 720px;">
+          <h4 style="font-size: 1rem; color: var(--text-white); border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.5rem;">
+            ⚙️ Platform Global Settings
+          </h4>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="field-label" for="configEmissionFactor">Emission Factor Standard</label>
+              <select id="configEmissionFactor" class="auth-input" style="padding-left: 0.85rem;">
+                <option value="epa_defra_2026">EPA / DEFRA 2026 Standard (Recommended)</option>
+                <option value="ipcc_ar6">IPCC AR6 Global Factors</option>
+                <option value="eu_ets">EU Emissions Trading System Standard</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="configGroqModel">Groq AI Model Selection</label>
+              <select id="configGroqModel" class="auth-input" style="padding-left: 0.85rem;">
+                <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile (Default)</option>
+                <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant (Ultra Fast)</option>
+                <option value="mixtral-8x7b-32768">Mixtral 8x7B (Long Context)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="field-label" for="configParisTarget">Paris Accord Annual Target (t CO₂e)</label>
+              <input type="number" step="0.1" id="configParisTarget" class="auth-input" style="padding-left: 0.85rem;" value="2.0" />
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="configSessionTimeout">Admin Session Timeout (Minutes)</label>
+              <input type="number" id="configSessionTimeout" class="auth-input" style="padding-left: 0.85rem;" value="60" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="remember-label" style="font-size: 0.85rem;">
+              <input type="checkbox" id="configAutoSyncSupabase" checked /> Enable automatic sync to Supabase Cloud on footprint recalculation
+            </label>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+            <button type="submit" class="btn-gradient">Save System Configuration</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ADMIN TAB 6: SYSTEM ACTIVITY LOGS -->
+      <div id="admin-tab-logs" class="admin-tab-content">
+        <div id="adminActivityLogsContainer" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- USER PROFILE & ACCOUNT SETTINGS MODAL -->
+  <div id="profileSettingsModal" class="modal-overlay">
+    <div class="glass-card modal-body" style="max-width: 580px;">
+      <div class="modal-title-row">
+        <h3>⚙️ Profile & Account Settings</h3>
+        <button id="closeProfileModalBtn" class="close-icon">&times;</button>
+      </div>
+
+      <!-- SECTION 1: PROFILE INFORMATION -->
+      <form id="profileForm" style="display: flex; flex-direction: column; gap: 1.15rem;">
+        <h4 style="font-size: 0.95rem; color: var(--text-white); border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.4rem;">
+          👤 Personal Information
+        </h4>
+
+        <div class="form-group">
+          <label class="field-label" for="profileName">Full Name</label>
+          <input type="text" id="profileName" required />
+        </div>
+
+        <!-- INTERNATIONAL PHONE NUMBER INPUT -->
+        <div class="form-group">
+          <label class="field-label">Mobile Phone Number</label>
+          <div id="profilePhoneContainer"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.25rem;">
+          <button type="button" id="deleteAccountBtn" class="btn-outline" style="border-color: #EF4444; color: #EF4444;">Delete Account</button>
+          <button type="submit" id="saveProfileBtn" class="btn-gradient">Save Changes</button>
+        </div>
+      </form>
+
+      <!-- SECTION 2: PASSWORD CHANGE SECTION -->
+      <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.25rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 1rem;">
+        <h4 style="font-size: 0.95rem; color: var(--text-white);">
+          🔒 Change Password
+        </h4>
+        
+        <!-- Current Password -->
+        <div class="form-group">
+          <label class="field-label" for="oldPassword">Current Password</label>
+          <div class="auth-input-wrapper">
+            <span class="auth-input-icon">🔒</span>
+            <input type="password" id="oldPassword" class="auth-input" placeholder="••••••••" />
+            <button type="button" id="toggleOldPasswordBtn" class="auth-input-toggle" aria-label="Show Password" title="Show Password">👁️</button>
+          </div>
+        </div>
+
+        <!-- New Password -->
+        <div class="form-group">
+          <label class="field-label" for="newPassword">New Password</label>
+          <div class="auth-input-wrapper">
+            <span class="auth-input-icon">🔑</span>
+            <input type="password" id="newPassword" class="auth-input" placeholder="Min 8 chars, A-Z, 0-9, special" />
+            <button type="button" id="toggleNewPasswordBtn" class="auth-input-toggle" aria-label="Show Password" title="Show Password">👁️</button>
+          </div>
+          <!-- Password Strength Bar & Hints -->
+          <div class="password-strength-bar">
+            <div id="profilePasswordStrengthFill" class="password-strength-fill"></div>
+          </div>
+          <div id="profilePasswordHint" style="font-size: 0.725rem; color: var(--text-dim); margin-top: 2px;">
+            Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char.
+          </div>
+        </div>
+
+        <!-- Confirm New Password -->
+        <div class="form-group">
+          <div class="label-row">
+            <label class="field-label" for="confirmNewPassword">Confirm New Password</label>
+            <span id="profilePasswordMatchBadge" style="font-size: 0.75rem; font-weight: 700; display: none;"></span>
+          </div>
+          <div class="auth-input-wrapper">
+            <span class="auth-input-icon">🔑</span>
+            <input type="password" id="confirmNewPassword" class="auth-input" placeholder="Repeat new password" />
+            <button type="button" id="toggleConfirmNewPasswordBtn" class="auth-input-toggle" aria-label="Show Password" title="Show Password">👁️</button>
+          </div>
+        </div>
+
+        <!-- DEDICATED CHANGE PASSWORD BUTTON -->
+        <div style="display: flex; justify-content: flex-end; margin-top: 0.25rem;">
+          <button type="button" id="changePasswordBtn" class="btn-outline" style="border-color: var(--primary); color: var(--primary); font-weight: 700;" disabled>
+            Change Password
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CUSTOM ECO ACTION CREATION / EDIT MODAL -->
+  <div id="customActionModal" class="modal-overlay">
+    <div class="glass-card modal-body">
+      <div class="modal-title-row">
+        <h3 id="customActionModalTitle">➕ Add Your Own Eco Action</h3>
+        <button id="closeCustomActionModalBtn" class="close-icon">&times;</button>
+      </div>
+
+      <form id="customActionForm" style="display: flex; flex-direction: column; gap: 1.15rem;">
+        <input type="hidden" id="customActionId" value="" />
+
+        <div class="form-group">
+          <label class="field-label" for="customActionTitle">Action Title</label>
+          <input type="text" id="customActionTitle" placeholder="e.g. Install Low-Flow Showerheads" required />
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="customActionDesc">Description</label>
+          <textarea id="customActionDesc" rows="3" placeholder="Explain the eco action and steps to implement..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="customActionCategory">Category</label>
+          <select id="customActionCategory" required>
+            <option value="transport">Transportation 🚗</option>
+            <option value="energy">Home Energy ⚡</option>
+            <option value="food">Food & Diet 🥗</option>
+            <option value="waste">Goods & Waste 🛍️</option>
+            <option value="water">Water 💧</option>
+            <option value="lifestyle">Lifestyle 🌿</option>
+            <option value="other">Other 🌟</option>
+          </select>
+        </div>
+
+        <!-- LIVE AUTO-CALCULATED CARBON REDUCTION PREVIEW BOX -->
+        <div class="auto-reduction-preview-box">
+          <div>
+            <div class="preview-title">Auto-Calculated Reduction</div>
+            <span style="font-size: 0.75rem; color: var(--text-secondary);">Calculated live using science factors</span>
+          </div>
+          <div id="customActionEstimatedReduction" class="preview-val">0.35 t CO₂/yr</div>
+        </div>
+
+        <!-- ACTION DURATION SECTION -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="field-label" for="customActionStartDate">Start Date (Optional)</label>
+            <input type="date" id="customActionStartDate" />
+            <span style="font-size: 0.7rem; color: var(--text-dim);">Leave empty for instant start</span>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="customActionEndDate">End Date (Optional)</label>
+            <input type="date" id="customActionEndDate" />
+            <span style="font-size: 0.7rem; color: var(--text-dim);">Leave empty for Lifetime action</span>
+          </div>
+        </div>
+
+        <div id="dateValidationError" style="font-size: 0.85rem; color: #EF4444; background: rgba(239, 68, 68, 0.15); padding: 0.6rem 0.85rem; border-radius: 10px; display: none;"></div>
+
+        <div class="form-group">
+          <label class="field-label">Priority</label>
+          <div style="display: flex; gap: 0.5rem; margin-top: 0.2rem;">
+            <label style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.8rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 0.6rem; cursor: pointer;">
+              <input type="radio" name="customPriority" value="Low" /> Low
+            </label>
+            <label style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.8rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 0.6rem; cursor: pointer;">
+              <input type="radio" name="customPriority" value="Medium" checked /> Medium
+            </label>
+            <label style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.8rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 0.6rem; cursor: pointer;">
+              <input type="radio" name="customPriority" value="High" /> High
+            </label>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.75rem;">
+          <button type="button" id="cancelCustomActionBtn" class="btn-outline" style="border-color: rgba(255,255,255,0.2); color: #ffffff;">Cancel</button>
+          <button type="submit" id="saveCustomActionBtn" class="btn-gradient">Save Action</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- COMPACT FLOATING AI RESULT PANEL -->
+  <div id="floatingAiResultPanel" class="floating-ai-result-panel">
+    <div class="floating-panel-header">
+      <div class="floating-panel-title">
+        <span>🤖</span> AI Carbon Analysis
+      </div>
+      <button id="closeFloatingPanelBtn" class="panel-close-btn" title="Close Panel">&times;</button>
+    </div>
+
+    <div class="floating-metric-row">
+      <div>
+        <div style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Current Footprint</div>
+        <div id="floatingCo2Val" class="floating-big-num">4.20 <span style="font-size: 0.85rem; color: var(--text-secondary);">t CO₂/yr</span></div>
+      </div>
+      <span id="floatingStatusBadge" class="floating-status-badge">Low Carbon 🌱</span>
+    </div>
+
+    <div class="floating-stats-grid">
+      <div class="floating-stat-box">
+        <span class="floating-stat-label">Carbon Grade</span>
+        <span id="floatingGradeVal" class="floating-stat-val" style="color: var(--primary);">A- Grade</span>
+      </div>
+      <div class="floating-stat-box">
+        <span class="floating-stat-label">Trees Required</span>
+        <span id="floatingTreesVal" class="floating-stat-val">192 Trees</span>
+      </div>
+    </div>
+
+    <div id="floatingAiRecommendation" class="floating-rec-box">
+      "Reduce private vehicle usage and improve home energy efficiency to lower emissions."
+    </div>
+
+    <button id="viewFullAnalysisBtn" class="btn-floating-view">
+      View Full Analysis ➔
+    </button>
+  </div>
+
+  <!-- FLOATING AI CHAT LAUNCHER BUTTON & CHAT WINDOW -->
+  <button id="aiChatLauncherBtn" class="ai-chat-launcher" title="Open EcoSense AI Assistant">
+    💬
+    <span id="aiUnreadBadge" class="unread-badge"></span>
+  </button>
+
+  <div id="aiChatWindow" class="ai-chat-window">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <div class="brand-icon-wrapper" style="width: 32px; height: 32px; font-size: 1rem;">🤖</div>
+        <div>
+          <h4 style="font-size: 0.95rem; color: var(--text-white);">EcoSense Copilot</h4>
+          <span style="font-size: 0.7rem; color: var(--primary);">Online • AI Assistant</span>
+        </div>
+      </div>
+      <div class="chat-actions">
+        <button id="clearAiChatBtn" class="chat-action-btn" title="Clear chat history">🗑️</button>
+        <button id="closeAiChatBtn" class="chat-action-btn" title="Close chat">&times;</button>
+      </div>
+    </div>
+
+    <!-- Suggested Prompt Chips -->
+    <div class="prompt-chips-container">
+      <button class="prompt-chip" data-prompt="How can I reduce home energy by 30%?">⚡ Cut Energy 30%</button>
+      <button class="prompt-chip" data-prompt="Compare EV vs Gasoline car carbon impact">🚗 EV vs Gasoline</button>
+      <button class="prompt-chip" data-prompt="What are high impact plant-based meal swaps?">🥗 Food Swaps</button>
+      <button class="prompt-chip" data-prompt="Generate a 4-week carbon reduction plan">🌟 4-Week Plan</button>
+    </div>
+
+    <!-- Chat Messages Stream Container -->
+    <div id="aiChatMessages" class="chat-messages-container">
+      <div class="ai-msg bot">
+        <div class="msg-avatar">🤖</div>
+        <div class="msg-content-wrapper">
+          <div class="msg-content">
+            Hello! I'm <strong>EcoSense AI</strong>, your personal Sustainability Assistant. How can I help you analyze or lower your footprint today?
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Input Footer -->
+    <div class="chat-input-footer">
+      <form id="aiChatForm" class="chat-input-form">
+        <input type="text" id="aiChatInput" class="chat-textarea" placeholder="Ask EcoSense AI anything..." autocomplete="off" />
+        <button type="submit" class="send-msg-btn">➔</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUPABASE CONFIGURATION MODAL -->
+  <div id="supabaseModal" class="modal-overlay">
+    <div class="glass-card modal-body">
+      <div class="modal-title-row">
+        <h3>Supabase Database Sync</h3>
+        <button id="closeSupabaseModalBtn" class="close-icon">&times;</button>
+      </div>
+
+      <p style="font-size: 0.875rem; color: var(--text-secondary);">
+        Connect your Supabase project to store emissions logs, track committed actions, and sync across devices.
+      </p>
+
+      <div class="form-group">
+        <label class="field-label" for="supabaseUrlInput">Supabase Project URL</label>
+        <input type="text" id="supabaseUrlInput" placeholder="https://xyzcompany.supabase.co" />
+      </div>
+
+      <div class="form-group">
+        <label class="field-label" for="supabaseKeyInput">Supabase Anon API Key</label>
+        <input type="text" id="supabaseKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+      </div>
+
+      <div id="connectionStatusAlert" style="font-size: 0.85rem; padding: 0.85rem; border-radius: 12px; display: none;"></div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.5rem;">
+        <button id="testConnectionBtn" class="btn-outline" style="border-color: rgba(255,255,255,0.2); color: #ffffff;">Test Connection</button>
+        <button id="saveSupabaseBtn" class="btn-gradient">Save & Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PROVISION NEW USER MODAL -->
+  <div id="adminAddUserModal" class="modal-overlay">
+    <div class="glass-card modal-body" style="max-width: 540px;">
+      <div class="modal-title-row">
+        <h3>➕ Provision New User Account</h3>
+        <button id="closeAdminAddUserModalBtn" class="close-icon">&times;</button>
+      </div>
+
+      <form id="adminAddUserForm" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="field-label" for="adminAddName">Full Name</label>
+            <input type="text" id="adminAddName" class="auth-input" placeholder="Sarah Connor" required style="padding-left: 0.85rem;" />
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="adminAddUsername">Username</label>
+            <input type="text" id="adminAddUsername" class="auth-input" placeholder="sconnor" style="padding-left: 0.85rem;" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="adminAddEmail">Email Address</label>
+          <input type="email" id="adminAddEmail" class="auth-input" placeholder="sarah@example.com" required style="padding-left: 0.85rem;" />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="field-label" for="adminAddRole">Assigned Role</label>
+            <select id="adminAddRole" class="auth-input" style="padding-left: 0.85rem;">
+              <option value="user">USER</option>
+              <option value="admin">ADMIN</option>
+              <option value="auditor">AUDITOR</option>
+              <option value="manager">MANAGER</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="adminAddStatus">Account Status</label>
+            <select id="adminAddStatus" class="auth-input" style="padding-left: 0.85rem;">
+              <option value="active">Active 🟢</option>
+              <option value="suspended">Suspended 🔴</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="field-label" for="adminAddCountry">Country / Region</label>
+            <input type="text" id="adminAddCountry" class="auth-input" placeholder="United States" style="padding-left: 0.85rem;" />
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="adminAddPassword">Password</label>
+            <input type="password" id="adminAddPassword" class="auth-input" placeholder="Password123!" required style="padding-left: 0.85rem;" />
+          </div>
+        </div>
+
+        <div id="adminAddUserError" style="font-size: 0.85rem; color: #EF4444; background: rgba(239, 68, 68, 0.15); padding: 0.65rem 0.85rem; border-radius: 10px; display: none;"></div>
+
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.5rem;">
+          <button type="button" id="cancelAdminAddUserBtn" class="btn-outline" style="border-color: rgba(255,255,255,0.2); color: #ffffff;">Cancel</button>
+          <button type="submit" class="btn-gradient">Provision Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand-icon-wrapper" style="width: 34px; height: 34px; font-size: 1.1rem;">🌱</div>
+          <span class="brand-title" style="font-size: 1.2rem;">EcoSense AI</span>
+        </div>
+        <div style="display: flex; gap: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+          <span>EPA / DEFRA Standards</span>
+          <span>•</span>
+          <span>Paris Accord 1.5°C Target</span>
+          <span>•</span>
+          <span>Groq Llama-3 AI Enabled</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 EcoSense AI Inc. All rights reserved.</span>
+        <span>Built with Vite, Flask, Vanilla JS & Supabase SDK</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- App Main Bundle -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
